@@ -9,23 +9,56 @@
     .card{max-width:440px;margin:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
     .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
     .val{font-weight:700;word-break:break-all}
-    button{border:0;border-radius:10px;padding:8px 12px;background:#059669;color:#fff;font-weight:600;cursor:pointer}
+    button{border:0;border-radius:10px;padding:8px 12px;background:#059669;color:#fff;font-weight:600;cursor:pointer;flex-shrink:0}
     .wa{display:block;text-align:center;margin-top:16px;padding:12px;border-radius:12px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700}
+    .hint{font-size:12px;color:#555;margin-top:10px;text-align:center}
   </style>
 </head>
 <body>
   <div class="card">
     <h2>LIVO FRESH MART</h2>
     <p>Bank Transfer Details (Tap Copy):</p>
-    <div class="row"><div><small>Account Name</small><div class="val" id="accName">W M H NARMADA</div></div><button onclick="copyText('accName',this)">Copy</button></div>
-    <div class="row"><div><small>Account Number</small><div class="val" id="accNo">122020279782</div></div><button onclick="copyText('accNo',this)">Copy</button></div>
-    <div class="row"><div><small>Bank & Branch</small><div class="val" id="bankInfo">HNB (HATTON NATIONAL BANK - DELGODA</div></div><button onclick="copyText('bankInfo',this)">Copy</button></div>
+    <div class="row">
+      <div><small>Account Name</small><div class="val" id="accName">W M H NARMADA</div></div>
+      <button type="button" onclick="copyText('accName',this)">Copy</button>
+    </div>
+    <div class="row">
+      <div><small>Account Number</small><div class="val" id="accNo">122020279782</div></div>
+      <button type="button" onclick="copyText('accNo',this)">Copy</button>
+    </div>
+    <div class="row">
+      <div><small>Bank &amp; Branch</small><div class="val" id="bankInfo">HNB (Hatton National Bank) - Delgoda</div></div>
+      <button type="button" onclick="copyText('bankInfo',this)">Copy</button>
+    </div>
     <a class="wa" id="waLink" href="https://wa.me/94774106862?text=LIVO%20FRESH%20MART%20Payment%20Slip" target="_blank" rel="noopener">WhatsApp වෙත Slip එක එවන්න</a>
+    <div class="hint" id="statusMsg">Copy නොවුණොත් අංකය මත press &amp; hold කර copy කරන්න.</div>
   </div>
   <script>
     function copyText(id, btn){
-      const txt = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(txt).then(()=>{ btn.innerText='Copied'; setTimeout(()=>btn.innerText='Copy',1500); });
+      const txt = document.getElementById(id).innerText.trim();
+      const msg = document.getElementById('statusMsg');
+      const done = () => {
+        btn.innerText = 'Copied';
+        msg.innerText = 'Copied: ' + txt;
+        setTimeout(() => { btn.innerText = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done, msg));
+      } else {
+        fallbackCopy(txt, done, msg);
+      }
+    }
+    function fallbackCopy(txt, done, msg){
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { msg.innerText = 'Auto-copy blocked — press & hold to copy.'; }
+      document.body.removeChild(ta);
     }
   </script>
 </body>
